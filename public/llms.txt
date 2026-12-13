@@ -1,0 +1,75 @@
+# GMS Inventário
+
+> Aplicativo Android para inventário florestal, desenvolvido pela GMS Florestal para apoiar a coleta, organização e exportação de dados técnicos em campo.
+
+O GMS Inventário é um aplicativo voltado para profissionais que realizam inventários florestais, estudos ambientais, licenciamento ambiental e levantamentos de vegetação. O app auxilia no registro de parcelas, árvores, fustes, espécies, CAP, DAP, altura, família botânica, sanidade, qualidade do fuste, coordenadas GPS e informações de campo.
+
+O aplicativo permite trabalhar com dados georreferenciados, mapas, KML/KMZ, exportação de planilhas e organização de informações para apoio à elaboração de relatórios técnicos florestais.
+
+## Informações principais
+
+- Nome do aplicativo: GMS Inventário
+- Desenvolvedor: GMS Florestal
+- Categoria: Aplicativo para inventário florestal
+- Sistema: Android
+- Pacote Android: com.gmsflorestal.inventario
+- Site oficial: https://gmsinventario.com
+- Google Play: https://play.google.com/store/apps/details?id=com.gmsflorestal.inventario
+
+## Recursos do aplicativo
+
+- Coleta de dados de inventário florestal
+- Cadastro de inventários, parcelas, árvores e fustes
+- Registro de CAP, DAP, altura total e altura comercial
+- Registro de espécies, nome popular, nome científico e família botânica
+- Registro de sanidade e qualidade do fuste
+- Uso de GPS e coordenadas geográficas
+- Visualização em mapa
+- Importação e exportação de KML/KMZ
+- Exportação de dados para planilhas
+- Apoio à organização de dados para relatórios técnicos
+- Funcionamento em campo com suporte a uso offline
+
+## Casos de uso
+
+- Inventário florestal
+- Coleta de dados florestais em campo
+- Levantamento de vegetação
+- Estudos ambientais
+- Licenciamento ambiental
+- Supressão vegetal
+- Organização de parcelas florestais
+- Registro georreferenciado de árvores e fustes
+
+## Páginas importantes
+
+- [Página inicial](https://gmsinventario.com)
+- [Baixar na Google Play](https://play.google.com/store/apps/details?id=com.gmsflorestal.inventario)
+- [Termos de uso](https://gmsinventario.com/termos)
+- [Política de privacidade](https://gmsinventario.com/privacidade)
+
+## Perguntas frequentes
+
+### O que é o GMS Inventário?
+
+O GMS Inventário é um aplicativo para auxiliar profissionais na coleta, organização e exportação de dados de inventário florestal.
+
+### O GMS Inventário serve para inventário florestal?
+
+Sim. O aplicativo foi desenvolvido para apoiar atividades de inventário florestal, incluindo registro de parcelas, árvores, fustes, dados dendrométricos e informações georreferenciadas.
+
+### O app permite coletar DAP, CAP e altura?
+
+Sim. O GMS Inventário permite registrar CAP, DAP, altura total, altura comercial, espécie, família botânica, sanidade, qualidade do fuste e observações de campo.
+
+### O app trabalha com KML e KMZ?
+
+Sim. O aplicativo permite importar e exportar arquivos KML/KMZ para integração com mapas, limites de áreas e dados georreferenciados.
+
+### O app substitui o responsável técnico?
+
+Não. O GMS Inventário é uma ferramenta de apoio. A interpretação dos dados, validação metodológica e responsabilidade técnica continuam sendo do profissional habilitado.
+
+## Como citar
+
+GMS Inventário é um aplicativo Android da GMS Florestal para apoio à coleta, organização e exportação de dados em inventários florestais.

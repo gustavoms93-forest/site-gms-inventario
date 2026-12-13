@@ -1,9 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { LOGO_TOP, LOGO_BOTTOM } from './logos';
+import mapImage2 from './assets/images/regenerated_image_1781494397041.png';
 import PrivacyPolicy from './PrivacyPolicy';
 import TermsOfUse from './TermsOfUse';
+import GmsGeoTag from './GmsGeoTag';
+import { useSeasonalTheme, SeasonalThemeState } from './christmasTheme';
+import {
+  SnowfallOverlay,
+  NewYearSparklesOverlay,
+  ChristmasLightsGarland,
+  NewYearLightsGarland,
+  ChristmasPineBadgeIcon,
+  NewYearStarBadgeIcon,
+  SantaHatAccent,
+  NewYearHatAccent,
+} from './ChristmasTheme';
 import {
   WifiOff,
   Calculator,
@@ -14,10 +27,10 @@ import {
   CheckCircle2,
   ChevronRight,
   Download,
-  Smartphone,
   Check,
   Share2,
   Menu,
+  X,
   Leaf,
   PieChart,
   ScanLine,
@@ -30,8 +43,15 @@ import {
   Info,
   Mail,
   Phone,
-  ChevronDown
+  ChevronDown,
+  MapPin,
+  Smartphone,
+  Monitor,
+  TriangleAlert,
+  FileText
 } from 'lucide-react';
+
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.gmsflorestal.inventario&pcampaignid=web_share';
 
 const fadeIn = {
   initial: { opacity: 0, y: 20 },
@@ -44,28 +64,107 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/app-inventario-florestal" element={<LandingPage />} />
+      <Route path="/gms-geotag" element={<GmsGeoTag />} />
+      <Route path="/geotag" element={<GmsGeoTag />} />
       <Route path="/privacidade" element={<PrivacyPolicy />} />
       <Route path="/termos" element={<TermsOfUse />} />
     </Routes>
   );
 }
 
-function LandingPage() {
+function AutoSlidingGallery() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scrollContainer = scrollRef.current;
+    if (!scrollContainer) return;
+
+    let slideInterval: number;
+    let currentIndex = 0;
+    const totalSlides = 8; // dash-1 to dash-8
+
+    const startSliding = () => {
+      slideInterval = window.setInterval(() => {
+        currentIndex = (currentIndex + 1) % totalSlides;
+        if (scrollContainer) {
+           const slideWidth = scrollContainer.clientWidth;
+           scrollContainer.scrollTo({
+             left: currentIndex * slideWidth,
+             behavior: 'smooth'
+           });
+        }
+      }, 3000); // Change slide every 3 seconds
+    };
+
+    startSliding();
+
+    return () => clearInterval(slideInterval);
+  }, []);
+
   return (
-    <div className="min-h-screen font-sans selection:bg-brand-blue-200 selection:text-brand-blue-900 bg-brand-bg">
-      <Navbar />
-      <Hero />
-      <Benefits />
-      <Features />
-      <Reports />
-      <Pricing />
-      <Footer />
+    <div className="relative w-full aspect-[3/4] sm:aspect-[4/3] bg-slate-100 rounded-[3rem] overflow-hidden border border-slate-200 shadow-inner group">
+      <div 
+        ref={scrollRef}
+        className="flex overflow-x-auto snap-x snap-mandatory h-full w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] touch-pan-x"
+        style={{ scrollBehavior: 'smooth' }}
+      >
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((imgNum) => (
+          <div key={imgNum} className="min-w-full h-full snap-center flex items-center justify-center p-6 sm:p-10 shrink-0">
+             <img 
+               src={`/dash-${imgNum}.jpeg`} 
+               alt={`Dashboard Estatístico - Tela ${imgNum}`}
+               className="max-h-full max-w-full object-contain rounded-2xl shadow-xl shadow-slate-300/50 border border-slate-200 bg-white"
+               onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  const parent = e.currentTarget.parentElement;
+                  if(parent) {
+                    parent.innerHTML = `<div class="text-center text-slate-400 text-sm font-medium border-2 border-dashed border-slate-300 rounded-2xl w-full h-full flex flex-col items-center justify-center p-6">Imagem dash-${imgNum}.jpeg não encontrada.<br/><span class="text-xs font-normal mt-2">Faça o upload na pasta /public</span></div>`;
+                  }
+               }}
+             />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-function Navbar() {
+function LandingPage() {
+  const seasonal = useSeasonalTheme();
+  const { theme } = seasonal;
+  const isChristmas = theme === 'christmas';
+  const isNewYear = theme === 'newyear';
+
+  return (
+    <div
+      className={`min-h-screen font-sans ${
+        isChristmas
+          ? 'selection:bg-emerald-200 selection:text-emerald-950 bg-[#f6f8f6]'
+          : isNewYear
+            ? 'selection:bg-amber-200 selection:text-slate-950 bg-[#f8f7f3]'
+            : 'selection:bg-brand-blue-200 selection:text-brand-blue-900 bg-brand-bg'
+      }`}
+    >
+      {isChristmas && <SnowfallOverlay variant="light" />}
+      {isNewYear && <NewYearSparklesOverlay variant="light" />}
+      <Navbar seasonal={seasonal} />
+      <Hero seasonal={seasonal} />
+      <Benefits seasonal={seasonal} />
+      <Features />
+      <Reports seasonal={seasonal} />
+      <Pricing seasonal={seasonal} />
+      <FAQ seasonal={seasonal} />
+      <Footer seasonal={seasonal} />
+    </div>
+  );
+}
+
+function Navbar({ seasonal }: { seasonal: SeasonalThemeState }) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isChristmas = seasonal.theme === 'christmas';
+  const isNewYear = seasonal.theme === 'newyear';
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -76,79 +175,249 @@ function Navbar() {
   }, []);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#1655af] shadow-md py-3 text-white">
+    <nav className={`fixed top-0 left-0 right-0 z-50 shadow-md py-3 text-white transition-colors duration-300 ${
+      isChristmas
+        ? 'bg-gradient-to-r from-[#0e3a25] via-[#145034] to-[#0e3a25] border-b border-amber-400/30'
+        : isNewYear
+          ? 'bg-gradient-to-r from-[#0b132b] via-[#152244] to-[#0b132b] border-b border-amber-400/40'
+          : 'bg-[#1655af]'
+    }`}>
+      {isChristmas && <ChristmasLightsGarland />}
+      {isNewYear && <NewYearLightsGarland />}
       <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <img src={LOGO_TOP} alt="GMS Inventário Logo" className="w-10 h-10 object-contain mix-blend-screen" />
-          <span className="text-xl font-bold tracking-tight">
+        <Link to="/" className="flex items-center gap-3 relative">
+          <div className="relative">
+            {isChristmas && (
+              <SantaHatAccent className="w-6 h-5 absolute -top-[8px] -right-[4px] rotate-[16deg] z-10 drop-shadow" />
+            )}
+            {isNewYear && (
+              <NewYearHatAccent className="w-6 h-5 absolute -top-[10px] -right-[3px] rotate-[16deg] z-10 drop-shadow" />
+            )}
+            <img src={LOGO_TOP} alt="GMS Inventário Logo" className="w-10 h-10 object-contain" width="40" height="40" fetchPriority="high" />
+          </div>
+          <span className="text-xl font-bold tracking-tight text-white">
             GMS Inventário
           </span>
-        </div>
-        <div className="hidden md:flex items-center gap-8 text-sm font-medium">
+        </Link>
+
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center gap-7 text-sm font-medium">
           <a href="#benefits" className="text-white/80 hover:text-white transition-colors">Benefícios</a>
           <a href="#features" className="text-white/80 hover:text-white transition-colors">Funcionalidades</a>
           <a href="#pricing" className="text-white/80 hover:text-white transition-colors">Planos</a>
-          <button className="bg-white text-[#1655af] hover:bg-slate-50 px-5 py-2 rounded-full transition-all text-sm font-bold shadow-sm">
-            Teste Grátis no Campo
-          </button>
+          
+          <Link 
+            to="/gms-geotag" 
+            className="text-white/80 hover:text-white transition-colors flex items-center gap-1.5"
+          >
+            <MapPin className="w-4 h-4 opacity-70" />
+            Conheça também o GMS Geo Tag
+          </Link>
+
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`px-5 py-2 rounded-full transition-all text-sm font-bold shadow-sm ${
+              isChristmas
+                ? 'bg-white text-[#145034] hover:bg-amber-50'
+                : isNewYear
+                  ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                  : 'bg-white text-[#1655af] hover:bg-slate-50'
+            }`}
+          >
+            Baixar na Google Play
+          </a>
         </div>
+
+        {/* Mobile Hamburger Button */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className={`md:hidden p-2 rounded-xl text-white transition-colors ${
+            isChristmas
+              ? 'hover:bg-emerald-800/60'
+              : isNewYear
+                ? 'hover:bg-slate-800/70'
+                : 'hover:bg-blue-700/50'
+          }`}
+          aria-label="Menu principal"
+        >
+          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
+
+      {/* Mobile Menu Dropdown */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className={`md:hidden border-t px-6 py-5 space-y-4 ${
+              isChristmas
+                ? 'bg-[#0b301f] border-amber-400/20'
+                : isNewYear
+                  ? 'bg-[#0b132b] border-amber-400/25'
+                  : 'bg-[#12448d] border-blue-400/20'
+            }`}
+          >
+            <div className="flex flex-col space-y-3 font-semibold text-sm">
+              <Link
+                to="/gms-geotag"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-white/90 hover:text-white flex items-center gap-2"
+              >
+                <MapPin className="w-4 h-4 opacity-70" />
+                <span>Conheça também o GMS Geo Tag</span>
+              </Link>
+              
+              <a
+                href="#benefits"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-white/90 hover:text-white"
+              >
+                Benefícios
+              </a>
+              <a
+                href="#features"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-white/90 hover:text-white"
+              >
+                Funcionalidades
+              </a>
+              <a
+                href="#pricing"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-white/90 hover:text-white"
+              >
+                Planos
+              </a>
+              
+              <div className="pt-2">
+                <a
+                  href={PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-bold text-sm shadow-md ${
+                    isChristmas
+                      ? 'bg-white text-[#145034]'
+                      : isNewYear
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-white text-[#1655af]'
+                  }`}
+                >
+                  <Download className="w-4 h-4" />
+                  Baixar GMS Inventário
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }
 
-function Hero() {
-  const [showModal, setShowModal] = React.useState(false);
+function Hero({ seasonal }: { seasonal: SeasonalThemeState }) {
+  const isChristmas = seasonal.theme === 'christmas';
+  const isNewYear = seasonal.theme === 'newyear';
 
   return (
-    <>
-    <section className="relative pt-20 pb-0 overflow-hidden bg-brand-bg lg:h-[800px]">
-      <div className="flex flex-col lg:flex-row h-full max-w-7xl mx-auto bg-white lg:shadow-2xl lg:overflow-hidden relative z-10 w-full mb-10 mt-6 lg:rounded-2xl border-x border-slate-100">
+    <section className={`relative pt-20 pb-0 overflow-hidden lg:h-[800px] ${
+      isChristmas ? 'bg-[#f6f8f6]' : isNewYear ? 'bg-[#f8f7f3]' : 'bg-brand-bg'
+    }`}>
+      <div className={`flex flex-col lg:flex-row h-full max-w-7xl mx-auto bg-white lg:shadow-2xl lg:overflow-hidden relative z-10 w-full mb-10 mt-6 lg:rounded-2xl border-x ${
+        isChristmas ? 'border-emerald-100' : isNewYear ? 'border-amber-100' : 'border-slate-100'
+      }`}>
         
         {/* Left Content */}
         <div className="w-full lg:w-7/12 px-6 md:px-12 py-16 lg:py-24 flex flex-col justify-center relative z-10 bg-white">
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }} 
-            animate={{ opacity: 1, x: 0 }} 
-            transition={{ duration: 0.8 }}
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-brand-blue-50 text-brand-blue-700 rounded-full text-xs font-bold uppercase tracking-wider mb-6 w-fit border border-brand-blue-100">
-              LANÇAMENTO EM BREVE
-            </div>
-            
+          <div>
+            {isChristmas && (
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#145034] mb-4">
+                <ChristmasPineBadgeIcon className="w-5 h-5 shrink-0" />
+                <span>Feliz Natal</span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="text-[#b91c1c]">Boas Festas da GMS Florestal</span>
+              </div>
+            )}
+            {isNewYear && (
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#b45309] mb-4">
+                <NewYearStarBadgeIcon className="w-5 h-5 shrink-0" />
+                <span>Feliz Ano Novo {seasonal.celebrationYear}</span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="text-[#0f172a]">Boas Festas da GMS Florestal</span>
+              </div>
+            )}
             <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 leading-[1.1] mb-6 tracking-tight">
-              O Seu Inventário Florestal, <br className="hidden md:block"/>
-              <span className="text-brand-blue-600">Do Campo à Planilha.</span>
+              GMS Inventário, <br className="hidden md:block" />
+              <span className={
+                isChristmas
+                  ? 'text-[#145034]'
+                  : isNewYear
+                    ? 'text-[#b45309]'
+                    : 'text-brand-blue-600'
+              }>seu aplicativo para Inventário Florestal</span>
             </h1>
             
             <p className="text-lg text-slate-600 mb-8 leading-relaxed max-w-xl">
-              Desenvolvemos um app robusto com base em anos de experiência em campo, feito sob medida para atender à sua demanda. Ele garante rapidez na coleta, funcionamento offline impecável e processamento de dados seguro para acelerar o seu inventário florestal.
+              Organize a coleta de dados em campo, registre parcelas, árvores e fustes, utilize GPS, importe e exporte arquivo em KML, gere análises e relatórios técnicos em Excel e PDF, com estatística amostral, fitossociologia, volume por parcela e espécie, famílias botânicas, gráficos e outros indicadores florestais.
             </p>
             
             <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
-              <button 
-                onClick={() => setShowModal(true)}
-                className="bg-brand-blue-500 hover:bg-brand-blue-600 text-white px-8 py-4 rounded-xl text-lg font-bold shadow-lg shadow-brand-blue-500/30 transition-all w-full sm:w-auto"
+              <a
+                href={PLAY_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`px-8 py-4 rounded-xl text-lg font-bold shadow-lg transition-all w-full sm:w-auto text-center ${
+                  isChristmas
+                    ? 'bg-[#b91c1c] hover:bg-[#991b1b] text-white shadow-red-700/25'
+                    : isNewYear
+                      ? 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-amber-500/25'
+                      : 'bg-brand-blue-500 hover:bg-brand-blue-600 text-white shadow-brand-blue-500/30'
+                }`}
               >
-                Baixar Agora
-              </button>
-              <div className="text-sm text-slate-400 font-medium sm:border-l border-slate-200 sm:pl-4 py-2 hidden sm:block">
-                Desenvolvido por especialistas<br/>da <strong className="text-brand-green-600">GMS Florestal Ltda</strong>.
-              </div>
+                Baixar na Google Play
+              </a>
+              <a href="#features" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-4 rounded-xl text-lg font-bold transition-all w-full sm:w-auto text-center">
+                Conheça todos os recursos
+              </a>
             </div>
-          </motion.div>
+            <div className="text-sm text-slate-400 font-medium sm:block">
+              Desenvolvido por especialistas da <strong className="text-brand-green-600">GMS Florestal Ltda</strong>.
+            </div>
+          </div>
         </div>
 
         {/* Right Content */}
-        <div className="w-full lg:w-5/12 bg-slate-900 relative overflow-hidden flex items-center justify-center py-20 lg:py-12 border-t lg:border-t-0 lg:border-l border-slate-800">
+        <div className={`w-full lg:w-5/12 relative overflow-hidden flex items-center justify-center py-20 lg:py-12 border-t lg:border-t-0 lg:border-l ${
+          isChristmas
+            ? 'bg-[#092117] border-emerald-900/60'
+            : isNewYear
+              ? 'bg-[#0b132b] border-amber-500/20'
+              : 'bg-slate-900 border-slate-800'
+        }`}>
           <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)", backgroundSize: "20px 20px" }}></div>
-          <div className="absolute top-20 -right-20 w-64 h-64 bg-brand-blue-500/20 rounded-full blur-3xl z-0"></div>
-          <div className="absolute bottom-10 -left-10 w-48 h-48 bg-brand-green-500/30 rounded-full blur-2xl z-0"></div>
+          {isChristmas ? (
+            <>
+              <div className="absolute top-16 -right-16 w-64 h-64 bg-red-600/20 rounded-full blur-3xl z-0"></div>
+              <div className="absolute bottom-10 -left-10 w-56 h-56 bg-emerald-500/25 rounded-full blur-2xl z-0"></div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 bg-amber-400/10 rounded-full blur-3xl z-0"></div>
+            </>
+          ) : isNewYear ? (
+            <>
+              <div className="absolute top-16 -right-16 w-64 h-64 bg-amber-400/20 rounded-full blur-3xl z-0"></div>
+              <div className="absolute bottom-10 -left-10 w-56 h-56 bg-yellow-300/15 rounded-full blur-2xl z-0"></div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 bg-blue-500/15 rounded-full blur-3xl z-0"></div>
+            </>
+          ) : (
+            <>
+              <div className="absolute top-20 -right-20 w-64 h-64 bg-brand-blue-500/20 rounded-full blur-3xl z-0"></div>
+              <div className="absolute bottom-10 -left-10 w-48 h-48 bg-brand-green-500/30 rounded-full blur-2xl z-0"></div>
+            </>
+          )}
 
-          <motion.div 
-            initial={{ opacity: 0, y: 50 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.8, delay: 0.2 }}
+          <div 
             className="relative z-10 w-64 md:w-[280px]"
           >
             {/* Phone Mockup Re-styled Sleek */}
@@ -321,76 +590,44 @@ function Hero() {
               </div>
             </div>
             
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
-
-    {/* Launch Modal */}
-    {showModal && (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowModal(false)} />
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="relative bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center"
-        >
-          <div className="w-16 h-16 bg-brand-blue-50 text-brand-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Smartphone className="w-8 h-8" />
-          </div>
-          <h3 className="text-2xl font-extrabold text-slate-900 mb-3 tracking-tight">O lançamento está próximo!</h3>
-          <p className="text-slate-600 mb-8 leading-relaxed font-medium">
-            O aplicativo GMS Inventário será lançado em breve nas lojas. Convidamos você a acompanhar nossas novidades e ser um dos primeiros a testar!
-          </p>
-          <div className="space-y-3">
-            <a 
-              href="https://www.instagram.com/gmsinventario?igsh=MWl6d2djcTM1ODZ6YQ==" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="block w-full py-4 bg-brand-blue-500 hover:bg-brand-blue-600 text-white rounded-xl font-bold transition-colors"
-            >
-              Acompanhar no Instagram
-            </a>
-            <button 
-              onClick={() => setShowModal(false)}
-              className="block w-full py-4 text-slate-500 hover:text-slate-700 font-bold transition-colors"
-            >
-              Fechar
-            </button>
-          </div>
-        </motion.div>
-      </div>
-    )}
-    </>
   );
 }
 
-function Benefits() {
+function Benefits({ seasonal }: { seasonal: SeasonalThemeState }) {
+  const isChristmas = seasonal.theme === 'christmas';
+  const isNewYear = seasonal.theme === 'newyear';
+
   const benefits = [
     {
       icon: WifiOff,
       title: '100% Offline',
-      description: 'Continue trabalhando mesmo sem sinal. O sistema salva localmente e sincroniza automaticamente com a nuvem quando detecta conexão. Sem perdas.'
+      description: 'O melhor aplicativo para inventário florestal offline. Continue trabalhando sem sinal de internet. O sistema salva os dados localmente e sincroniza com a nuvem.'
     },
     {
       icon: Calculator,
-      title: 'Cálculo Real',
-      description: 'Volume por árvore, conversão automática de CAP para DAP e resumo estatístico instantâneo. Acompanhe Volume Total (m³), Volume por hectare (M³/ha), Média de DAP/Altura e Coeficiente de Variação (CV%) . Controle as suas médias enquanto ainda está no campo.'
+      title: 'Estatística Florestal Offline',
+      description: 'Acesse um dashboard renovado com análise volumétrica, erro amostral, suficiência da amostra e indicadores fitossociológicos automáticos (IVI, IVC, VC%).'
     },
     {
       icon: FileSpreadsheet,
-      title: 'Exportação',
-      description: 'Gere planilhas em Excel formatadas nos padrões corporativos e arquivos KML espaciais. Envie por WhatsApp ou E-mail da sua tenda no campo.'
+      title: 'Relatórios Excel e PDF',
+      description: 'Gere planilhas altamente organizadas e relatórios técnicos em PDF com gráficos de distribuição, além da exportação de dados SIG em (KML/KMZ).'
     },
     {
       icon: PieChart,
-      title: 'Suficiência Amostral',
-      description: 'Calcule o erro de amostragem em tempo real. Saiba na hora se o número de parcelas atingiu a precisão estatística exigida pelo órgão ambiental, evitando retornos desnecessários ao campo.'
+      title: 'Cálculo de Suficiência Amostral',
+      description: 'Faça o cálculo de suficiência amostral com precisão. Saiba na hora se o número de parcelas atingiu a exigência dos órgãos ambientais, sem precisar de planilhas extras.'
     }
   ];
 
   return (
-    <section id="benefits" className="py-20 bg-brand-bg relative z-20 -mt-10">
+    <section id="benefits" className={`py-20 relative z-20 -mt-10 ${
+      isChristmas ? 'bg-[#f6f8f6]' : isNewYear ? 'bg-[#f8f7f3]' : 'bg-brand-bg'
+    }`}>
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-6">
           {benefits.map((b, i) => (
@@ -400,9 +637,25 @@ function Benefits() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.2, duration: 0.5 }}
-              className="bg-white p-6 md:p-8 rounded-2xl border border-brand-blue-100 shadow-sm"
+              className={`bg-white p-6 md:p-8 rounded-2xl border shadow-sm ${
+                isChristmas
+                  ? 'border-emerald-100'
+                  : isNewYear
+                    ? 'border-amber-100'
+                    : 'border-brand-blue-100'
+              }`}
             >
-              <div className="w-14 h-14 bg-brand-blue-50 text-brand-blue-600 rounded-2xl flex items-center justify-center mb-6">
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 ${
+                isChristmas
+                  ? i % 2 === 0
+                    ? 'bg-emerald-50 text-[#145034]'
+                    : 'bg-red-50 text-[#b91c1c]'
+                  : isNewYear
+                    ? i % 2 === 0
+                      ? 'bg-amber-50 text-[#b45309]'
+                      : 'bg-slate-100 text-slate-900'
+                    : 'bg-brand-blue-50 text-brand-blue-600'
+              }`}>
                 <b.icon className="w-7 h-7 stroke-[1.5]" />
               </div>
               <h4 className="text-lg font-bold text-slate-900 mb-2 uppercase tracking-tighter">{b.title}</h4>
@@ -412,6 +665,36 @@ function Benefits() {
         </div>
       </div>
     </section>
+  );
+}
+
+function MapSlideshow() {
+  const [index, setIndex] = useState(0);
+  const images = ["/mapa-gps-1.jpeg", "/mapa-gps-2.jpeg", mapImage2];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="relative w-full aspect-[4/5] bg-slate-100 xl:bg-white xl:border-[8px] xl:border-white rounded-[3rem] shadow-xl overflow-hidden">
+      {images.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={`Mapeamento e GPS Avançado ${i + 1}`}
+          loading="lazy"
+          width="800"
+          height="1000"
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+            index === i ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -484,6 +767,43 @@ function Features() {
           </motion.div>
         </div>
 
+        {/* Block 8 - Dashboard Estatístico */}
+        <div className="grid md:grid-cols-2 gap-12 items-center mb-32">
+          <motion.div 
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Estatístico e <br />Relatórios Fitossociológicos</h3>
+            <p className="text-slate-600 font-light leading-relaxed">
+              O aplicativo agora conta com análises estatísticas completas, entregando resultados instantâneos para tomada de decisão em campo e relatórios técnicos finalizados.
+            </p>
+            <div className="space-y-6 text-slate-600 font-light mt-6">
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Dashboard Renovado</strong>
+                Acompanhe o andamento para Censo, Amostragem Simples e Estratificada. Visualize em tempo real o resumo por parcela, detalhamento por estratos, erro amostral, coeficiente de variação e a suficiência da amostra.
+              </div>
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Indicadores Fitossociológicos</strong>
+                O GMS Inventário calcula automaticamente os índices estruturais da floresta: Índice de Valor de Importância (IVI), Índice de Valor de Cobertura (IVC) e Valor de Cobertura (VC%).
+              </div>
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Relatórios PDF e Excel Aprimorados</strong>
+                Exporte planilhas super organizadas e relatórios técnicos em PDF com gráficos de distribuição diamétrica, curvas de acumulação de espécies e tabelas completas, prontas para seus laudos.
+              </div>
+            </div>
+          </motion.div>
+          
+          <motion.div 
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <AutoSlidingGallery />
+          </motion.div>
+        </div>
+
         {/* Block 2 */}
         <div className="grid md:grid-cols-2 gap-12 items-center mb-32">
           <motion.div 
@@ -552,31 +872,7 @@ function Features() {
             viewport={{ once: true }}
             className="order-2 md:order-1"
           >
-            <div className="aspect-square bg-slate-900 rounded-[3rem] border-[8px] border-slate-800 p-8 relative overflow-hidden flex items-center justify-center">
-               <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80" alt="Map View" className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity" />
-               <div className="absolute inset-0 bg-brand-blue-900/40"></div>
-               
-               <div className="relative z-10 w-full h-full flex flex-col justify-between pt-4">
-                 <div className="self-end bg-white/10 backdrop-blur-md p-2 rounded-xl border border-white/10 flex items-center gap-2 text-xs font-semibold text-white">
-                   <div className="w-2 h-2 rounded-full bg-brand-green-400"></div>
-                   Alta Precisão (±3m)
-                 </div>
-                 
-                 <div className="bg-slate-900/90 backdrop-blur-md rounded-2xl p-5 shadow-2xl mb-4 border border-white/10 w-full">
-                    <h5 className="font-bold text-white text-sm mb-1">Parcela 04 - Pinus</h5>
-                    <p className="text-xs text-white/50 mb-4">12 indivíduos levantados</p>
-                    <div className="grid grid-cols-2 gap-3 text-xs text-center font-medium">
-                      <div className="bg-white/5 border border-white/5 rounded-xl py-3">
-                        <span className="block text-white font-mono text-sm leading-tight">468m</span>
-                        <span className="text-[10px] text-white/40 tracking-widest uppercase mt-1 block">Distância</span>
-                      </div>
-                      <div className="bg-brand-blue-500 text-white hover:bg-brand-blue-400 cursor-pointer rounded-xl py-3 flex flex-col justify-center items-center font-bold transition-colors">
-                        <span>NAVEGAR</span>
-                      </div>
-                    </div>
-                 </div>
-               </div>
-            </div>
+           <MapSlideshow />
           </motion.div>
           <motion.div 
             initial={{ opacity: 0, x: 30 }}
@@ -587,8 +883,16 @@ function Features() {
             <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Mapeamento e <br />GPS Avançado</h3>
             <div className="space-y-6 text-slate-600 font-light">
               <div>
-                <strong className="text-slate-900 font-semibold block mb-1">Captura de GPS por Indivíduo</strong>
-                Fixação de coordenadas estabilizadas sob o dossel para cada árvore.
+                <strong className="text-slate-900 font-semibold block mb-1">Visualização e Ajuste no Mapa</strong>
+                Visualize a localização das parcelas e árvores que tiveram coordenadas coletadas e faça o ajuste de pontos no mapa, se precisar.
+              </div>
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Medição e Precisão</strong>
+                Realize medições de distância e área diretamente no mapa, podendo ajustar os nós das linhas e polígonos para obter o melhor resultado na medição.
+              </div>
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Imagens de Satélite Offline</strong>
+                Faça o download das imagens de satélite de maneira fácil e garanta o acesso ao mapa de navegação durante o trabalho em campo, sem depender de internet.
               </div>
               <div>
                 <strong className="text-slate-900 font-semibold block mb-1">Importação de Áreas (KML/KMZ)</strong>
@@ -645,7 +949,7 @@ function Features() {
                       className="absolute inset-0 w-full h-full object-cover opacity-90"
                     >
                       {/* Placeholder fallback se o vídeo não carregar */}
-                      <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80" alt="Camera View" className="absolute inset-0 w-full h-full object-cover opacity-50 grayscale mix-blend-overlay" />
+                      <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80&w=400" alt="Camera View" className="absolute inset-0 w-full h-full object-cover opacity-50 grayscale mix-blend-overlay" loading="lazy" width="400" height="500" />
                     </video>
                     {/* Viewfinder brackets - kept for overlay effect if desired, or we can just let the video play. Since the video already has the viewfinder, we can remove the fake green brackets or keep them subtle */}
                     {/* Corner marks */}
@@ -936,16 +1240,129 @@ function Features() {
           </motion.div>
         </div>
 
+        {/* Block 7 - Curva do Coletor */}
+        <div className="grid md:grid-cols-2 gap-12 items-center mt-32 mb-10">
+          <motion.div 
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="order-2 md:order-1"
+          >
+            <div className="aspect-[4/3] bg-slate-50 border border-slate-100 rounded-[3rem] p-6 sm:p-10 relative flex items-center justify-center overflow-hidden">
+               <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-50"></div>
+               
+               {/* UI Mockup for Curva do Coletor */}
+               <div className="relative z-10 w-full max-w-sm bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-6 sm:p-8 border border-slate-200">
+                  <div className="flex justify-between items-center mb-6">
+                    <h4 className="text-xl font-extrabold text-slate-900 tracking-tight">Curva do Coletor</h4>
+                    <span className="bg-blue-50 text-brand-blue-600 font-bold px-3 py-1 rounded-full text-sm">7 spp.</span>
+                  </div>
+
+                  {/* Chart Area */}
+                  <div className="relative h-48 border border-slate-100 rounded-2xl mb-6 bg-white p-4 pt-6">
+                     {/* Y-axis labels */}
+                     <div className="absolute left-3 top-6 bottom-9 flex flex-col justify-between text-slate-400 font-bold text-[11px]">
+                        <span>7</span>
+                        <span>4</span>
+                        <span>0</span>
+                     </div>
+                     {/* X-axis labels */}
+                     <div className="absolute left-10 right-6 bottom-3 flex justify-between text-slate-400 font-bold text-[11px]">
+                        <span>1</span>
+                        <span>6</span>
+                     </div>
+                     {/* Y-axis title */}
+                     <div className="absolute left-2 top-0 bottom-0 flex items-center justify-center w-6">
+                        <span className="text-[10px] font-bold text-slate-500 tracking-widest -rotate-90 origin-center whitespace-nowrap">ESPÉCIES</span>
+                     </div>
+                     {/* X-axis title */}
+                     <div className="absolute left-10 right-6 bottom-0 flex justify-center pb-0.5">
+                        <span className="text-[10px] font-bold text-slate-500 tracking-widest">UNIDADES AMOSTRAIS</span>
+                     </div>
+
+                     {/* Chart Lines / Grid */}
+                     <div className="absolute left-10 right-6 top-6 bottom-9">
+                        <div className="w-full h-full border-l-2 border-b-2 border-slate-200 relative">
+                           {/* Grid line */}
+                           <div className="absolute w-full border-t border-slate-100 top-1/2 left-0"></div>
+                           
+                           {/* Data Line (SVG) */}
+                           <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 100">
+                              <polyline points="0,55 33,35 66,15 100,15" fill="none" stroke="#2563eb" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                           </svg>
+                           {/* Points */}
+                           <div className="absolute w-2 h-2 bg-green-500 rounded-full -translate-x-1/2 -translate-y-1/2" style={{ left: '0%', top: '55%' }}></div>
+                           <div className="absolute w-2 h-2 bg-green-500 rounded-full -translate-x-1/2 -translate-y-1/2" style={{ left: '33%', top: '35%' }}></div>
+                           <div className="absolute w-2 h-2 bg-green-500 rounded-full -translate-x-1/2 -translate-y-1/2" style={{ left: '66%', top: '15%' }}></div>
+                           <div className="absolute w-1.5 h-1.5 bg-blue-600 rounded-full -translate-x-1/2 -translate-y-1/2" style={{ left: '100%', top: '15%' }}></div>
+                        </div>
+                     </div>
+                  </div>
+
+                  {/* Summary Cards */}
+                  <div className="grid grid-cols-2 gap-3 mb-5">
+                    <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-100">
+                       <div className="text-[11px] font-bold text-slate-500 tracking-wider mb-1">UNIDADES</div>
+                       <div className="text-2xl font-black text-slate-900">6</div>
+                    </div>
+                    <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-100">
+                       <div className="text-[11px] font-bold text-slate-500 tracking-wider mb-1">NOVAS SPP.</div>
+                       <div className="text-2xl font-black text-slate-900">7</div>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-slate-500 font-medium text-center">
+                    Última espécie acumulada: <strong className="text-slate-800">Murici</strong> em Parcela 2.
+                  </p>
+               </div>
+            </div>
+          </motion.div>
+          <motion.div 
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="order-1 md:order-2 space-y-6"
+          >
+            <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Análise de Suficiência<br/>Amostral em Tempo Real</h3>
+            <p className="text-slate-600 font-light leading-relaxed">
+              Tome decisões enquanto ainda está no campo. Acompanhe a suficiência amostral do inventário da sua floresta nativa de forma dinâmica e visual através da Curva do Coletor:
+            </p>
+            <div className="space-y-6 text-slate-600 font-light mt-6">
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Gráfico Dinâmico</strong>
+                O gráfico de acúmulo de espécies é atualizado automaticamente a cada nova unidade amostral registrada.
+              </div>
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Indicadores Instantâneos</strong>
+                Verifique imediatamente a quantidade total de parcelas inventariadas e o total de espécies distintas acumuladas (novas spp.).
+              </div>
+              <div>
+                <strong className="text-slate-900 font-semibold block mb-1">Rastreabilidade Visual</strong>
+                Saiba exatamente em qual unidade amostral e qual foi a última espécie que adicionou riqueza ao seu levantamento florístico, garantindo precisão técnica para encerrar as medições na estabilização da curva.
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
       </div>
     </section>
   );
 }
 
-function Reports() {
+function Reports({ seasonal }: { seasonal: SeasonalThemeState }) {
+  const isChristmas = seasonal.theme === 'christmas';
+  const isNewYear = seasonal.theme === 'newyear';
+
   return (
-    <section className="py-24 bg-brand-blue-900 text-white relative overflow-hidden">
-      <div className="absolute top-20 right-0 w-[500px] h-[500px] bg-brand-blue-500/20 rounded-full blur-[100px] translate-x-1/3"></div>
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-brand-green-500/20 rounded-full blur-[120px] -translate-x-1/3"></div>
+    <section className={`py-24 text-white relative overflow-hidden ${
+      isChristmas ? 'bg-[#0b2e1f]' : isNewYear ? 'bg-[#0b132b]' : 'bg-brand-blue-900'
+    }`}>
+      <div className={`absolute top-20 right-0 w-[500px] h-[500px] rounded-full blur-[100px] translate-x-1/3 ${
+        isChristmas ? 'bg-red-500/15' : isNewYear ? 'bg-amber-400/20' : 'bg-brand-blue-500/20'
+      }`}></div>
+      <div className={`absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-[120px] -translate-x-1/3 ${
+        isChristmas ? 'bg-amber-400/15' : isNewYear ? 'bg-yellow-300/15' : 'bg-brand-green-500/20'
+      }`}></div>
       
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10 flex flex-col md:flex-row items-center gap-16">
         <motion.div 
@@ -960,25 +1377,25 @@ function Reports() {
           </div>
           
           <p className="text-brand-blue-100 font-light leading-relaxed text-lg">
-            Ganhe dias de trabalho no escritório. O aplicativo estrutura seus dados brutos de campo e gera relatórios espaciais e planilhas limpas, prontas para uso.
+            Ganhe dias de trabalho no escritório. O aplicativo estrutura seus dados brutos de campo e exporta planilhas Excel e relatórios PDF já com análises estatísticas prontas, além de diversas outras informações relevantes para o seu inventário.
           </p>
 
           <ul className="space-y-4">
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0" />
-              <span className="text-white/80 font-light">Exportação de planilhas <strong className="text-white">.xlsx nativas</strong> com abas separadas por projeto e estratos.</span>
+              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0 mt-0.5" />
+              <span className="text-white/80 font-light leading-snug">Exportação de planilhas com Composição Florística, Fitossociologia, Distribuição Diamétrica, Parcelas, Estatística Amostral, Resumo por Parcela, Coordenadas, Distribuição de Altura, Curva do Coletor, Volume e Famílias Botânicas.</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0" />
-              <span className="text-white/80 font-light">Inventário ordenado logicamente (Parcela {'>'} Árvore {'>'} Fuste).</span>
+              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0 mt-0.5" />
+              <span className="text-white/80 font-light leading-snug">Relatórios em <strong className="text-white">PDF</strong> com indicadores fitossociológicos (IVI, IVC, VC%) e gráficos prontos.</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0" />
-              <span className="text-white/80 font-light">Exportação <strong className="text-white">KML automática</strong> compatível com Google Earth e QGIS.</span>
+              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0 mt-0.5" />
+              <span className="text-white/80 font-light leading-snug">Inventário ordenado logicamente (Parcela {'>'} Árvore {'>'} Fuste).</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0" />
-              <span className="text-white/80 font-light">Cores, formatação e padrões corporativos aplicados na exportação.</span>
+              <CheckCircle2 className="w-6 h-6 text-brand-green-400 shrink-0 mt-0.5" />
+              <span className="text-white/80 font-light leading-snug">Exportação <strong className="text-white">KML automática</strong> compatível com Google Earth e QGIS.</span>
             </li>
           </ul>
         </motion.div>
@@ -1012,10 +1429,11 @@ function Reports() {
                 <div className="h-6 bg-slate-50 rounded w-full"></div>
                 <div className="h-6 bg-slate-50 rounded w-full"></div>
               </div>
-              <div className="flex flex-wrap text-[10px] text-slate-400 gap-2 mt-2 font-bold tracking-wider uppercase">
-                 <span className="px-2 py-1 bg-brand-blue-50 text-brand-blue-700 rounded">Dados Brutos</span>
-                 <span className="px-2 py-1">Estatística</span>
-                 <span className="px-2 py-1">Estratos</span>
+              <div className="flex flex-wrap text-[10px] text-slate-400 gap-2 mt-2 font-bold tracking-wider uppercase overflow-x-auto whitespace-nowrap pb-1 [&::-webkit-scrollbar]:hidden">
+                 <span className="px-2 py-1 bg-brand-blue-50 text-brand-blue-700 rounded">Fitossociologia</span>
+                 <span className="px-2 py-1">Dist. Diamétrica</span>
+                 <span className="px-2 py-1">Est. Amostral</span>
+                 <span className="px-2 py-1">Comp. Florística</span>
               </div>
             </div>
 
@@ -1039,17 +1457,37 @@ function Reports() {
   );
 }
 
-function Pricing() {
+function Pricing({ seasonal }: { seasonal: SeasonalThemeState }) {
+  const isChristmas = seasonal.theme === 'christmas';
+  const isNewYear = seasonal.theme === 'newyear';
+
+  const premiumFeatures = [
+    'Inventários ilimitados',
+    'Dashboard Estatístico de Volume e volume por hectare em tempo real',
+    'Indicador de suficiência amostral, erro amostral e coeficiente de variação em tempo real',
+    'Curva do Coletor',
+    'Backup em nuvem (Sincronização automática)',
+    'Exportação e importação de Planilhas Excel (.xlsx) e CSV',
+    'Importação e Exportação de coordenadas (KML/KMZ)',
+    'GPS, captura de coordenadas de árvore e parcelas',
+    'Catálogo de espécies e Modo Silvicultura',
+    'Suporte prioritário via WhatsApp',
+  ];
+
   return (
-    <section id="pricing" className="py-24 bg-brand-bg">
+    <section id="pricing" className={`py-24 ${
+      isChristmas ? 'bg-[#f6f8f6]' : isNewYear ? 'bg-[#f8f7f3]' : 'bg-brand-bg'
+    }`}>
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <motion.div {...fadeIn} className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-sm font-bold tracking-widest text-brand-blue-600 uppercase mb-3">Planos e Preços</h2>
+          <h2 className={`text-sm font-bold tracking-widest uppercase mb-3 ${
+            isChristmas ? 'text-[#b91c1c]' : isNewYear ? 'text-[#b45309]' : 'text-brand-blue-600'
+          }`}>Planos e Preços</h2>
           <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Ferramentas profissionais para todo tamanho de projeto.</h3>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          {/* Basic Plan */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 max-w-6xl mx-auto items-stretch pt-4">
+          {/* 1. Basic Plan */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -1059,99 +1497,157 @@ function Pricing() {
             <div>
               <h4 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">Plano Básico</h4>
               <p className="text-slate-900 font-extrabold text-2xl mb-4">Gratuito p/ Testar</p>
-              <div className="mb-8">
+              <div className="mb-2 tabular-nums">
                 <span className="text-5xl font-extrabold tracking-tight text-slate-900">R$0</span>
                 <span className="text-slate-400 font-medium">/mês</span>
               </div>
+              <p className="text-xs text-slate-400 mb-8 font-medium">Ideal para conhecer o aplicativo em campo</p>
             </div>
             
             <ul className="space-y-4 mb-8 flex-1">
               <li className="flex items-center gap-3 text-slate-600 text-sm font-medium">
-                <Check className="w-5 h-5 text-brand-green-500" />
-                Limite de até 3 projetos
+                <Check className="w-5 h-5 text-brand-green-500 shrink-0" />
+                <span>Limite de até 3 projetos</span>
               </li>
               <li className="flex items-center gap-3 text-slate-600 text-sm font-medium">
-                <Check className="w-5 h-5 text-brand-green-500" />
-                Máximo de 5 parcela por projeto
+                <Check className="w-5 h-5 text-brand-green-500 shrink-0" />
+                <span>Máximo de 5 parcelas por projeto</span>
               </li>
               <li className="flex items-center gap-3 text-slate-600 text-sm font-medium">
-                <Check className="w-5 h-5 text-brand-green-500" />
-                Coleta 100% offline
+                <Check className="w-5 h-5 text-brand-green-500 shrink-0" />
+                <span>Coleta 100% offline</span>
               </li>
               <li className="flex items-center gap-3 text-slate-600 text-sm font-medium">
-                <Check className="w-5 h-5 text-brand-green-500" />
-                Exportação de inventario florestal em Excel
+                <Check className="w-5 h-5 text-brand-green-500 shrink-0" />
+                <span>Exportação de inventário florestal em Excel</span>
               </li>
             </ul>
             
-            <button className="w-full py-4 rounded-xl font-bold border-2 border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors">
+            <a 
+              href={PLAY_STORE_URL}
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="block text-center w-full py-4 rounded-xl font-bold border-2 border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors"
+            >
               Começar Grátis
-            </button>
+            </a>
           </motion.div>
 
-          {/* Pro Plan */}
+          {/* 2. Monthly Premium Plan */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className={`bg-white rounded-3xl p-8 border-2 shadow-md flex flex-col ${
+              isChristmas
+                ? 'border-emerald-200'
+                : isNewYear
+                  ? 'border-amber-200'
+                  : 'border-brand-blue-200'
+            }`}
+          >
+            <div>
+              <h4 className={`text-sm font-bold uppercase tracking-widest mb-2 ${
+                isChristmas ? 'text-[#145034]' : isNewYear ? 'text-[#b45309]' : 'text-brand-blue-600'
+              }`}>Plano Mensal</h4>
+              <p className="text-slate-900 font-extrabold text-2xl mb-4">Ilimitado + Sinc Nuvem</p>
+              <div className="mb-2 tabular-nums">
+                <span className="text-5xl font-extrabold tracking-tight text-slate-900">R$59,90</span>
+                <span className="text-slate-400 font-medium">/mês</span>
+              </div>
+              <p className="text-xs text-slate-500 mb-8 font-medium">Flexibilidade com renovação mensal</p>
+            </div>
+            
+            <ul className="space-y-3.5 mb-8 flex-1">
+              {premiumFeatures.map((feature) => (
+                <li key={feature} className="flex items-start gap-3 text-slate-600 text-sm font-medium">
+                  <CheckCircle2 className={`w-5 h-5 shrink-0 mt-0.5 ${
+                    isChristmas ? 'text-[#145034]' : isNewYear ? 'text-[#b45309]' : 'text-brand-blue-600'
+                  }`} />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+            
+            <a 
+              href={PLAY_STORE_URL}
+              target="_blank" 
+              rel="noopener noreferrer"
+              className={`block text-center w-full py-4 rounded-xl font-bold transition-colors border-2 ${
+                isChristmas
+                  ? 'border-[#145034] text-[#145034] hover:bg-emerald-50'
+                  : isNewYear
+                    ? 'border-[#b45309] text-[#b45309] hover:bg-amber-50'
+                    : 'border-brand-blue-500 text-brand-blue-600 hover:bg-brand-blue-50'
+              }`}
+            >
+              Assinar Plano Mensal
+            </a>
+          </motion.div>
+
+          {/* 3. Annual Premium Plan (Highlighted) */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="bg-brand-blue-900 text-white rounded-3xl p-8 shadow-2xl relative flex flex-col md:-translate-y-4"
+            className={`text-white rounded-3xl p-8 shadow-2xl relative flex flex-col lg:-translate-y-4 ${
+              isChristmas
+                ? 'bg-[#0e3a25] border-2 border-amber-400/50'
+                : isNewYear
+                  ? 'bg-[#0b132b] border-2 border-amber-400/60'
+                  : 'bg-brand-blue-900 border-2 border-brand-green-400/50'
+            }`}
           >
-            <div className="absolute top-0 right-8 -translate-y-1/2 px-3 py-1 bg-brand-green-500 text-white font-bold text-[10px] rounded-full tracking-widest uppercase shadow-lg shadow-brand-green-500/30">
-              Recomendado
+            <div className={`absolute top-0 right-8 -translate-y-1/2 px-3.5 py-1 font-bold text-[10px] rounded-full tracking-widest uppercase shadow-lg ${
+              isChristmas
+                ? 'bg-[#b91c1c] text-white shadow-red-700/30'
+                : isNewYear
+                  ? 'bg-amber-400 text-slate-950 shadow-amber-500/30'
+                  : 'bg-brand-green-500 text-white shadow-brand-green-500/30'
+            }`}>
+              2 Meses Grátis · Mais Vantajoso
             </div>
             <div>
-              <h4 className="text-sm font-bold text-brand-blue-300 uppercase tracking-widest mb-2">Plano Premium</h4>
+              <h4 className={`text-sm font-bold uppercase tracking-widest mb-2 ${
+                isChristmas ? 'text-amber-300' : isNewYear ? 'text-amber-300' : 'text-brand-green-400'
+              }`}>Plano Anual</h4>
               <p className="text-white font-extrabold text-2xl mb-4">Ilimitado + Sinc Nuvem</p>
-              <div className="mb-2">
-                <span className="text-5xl font-extrabold tracking-tight text-white">R$89,90</span>
-                <span className="text-brand-blue-200 font-medium">/mês</span>
+              <div className="mb-2 tabular-nums">
+                <span className="text-5xl font-extrabold tracking-tight text-white">R$599,90</span>
+                <span className={`${isChristmas ? 'text-emerald-200' : isNewYear ? 'text-amber-200' : 'text-brand-blue-200'} font-medium`}>/ano</span>
               </div>
-              <p className="text-xs text-brand-blue-300 mb-8 font-medium">ou R$899 anualmente (desconto de 2 meses)</p>
+              <p className={`text-xs mb-8 font-semibold tabular-nums ${
+                isChristmas ? 'text-amber-300' : isNewYear ? 'text-amber-300' : 'text-brand-green-300'
+              }`}>
+                Equivale a R$49,99/mês · Economize R$118,90 no ano
+              </p>
             </div>
             
-            <ul className="space-y-4 mb-8 flex-1">
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Inventários ilimitados</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Dashboard Estatístico de Volume e volume por hectare em tempo real</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Indicador de suficiência amostral, erro amostral e coeficiente de variação em tempo real</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Backup em nuvem (Sincronização automática)</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Exportação e importação de Planilhas Excel (.xlsx) e CSV</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Importação e Exportação de coordenadas (KML/KMZ)</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>GPS, captura de coordenadas de árvore e parcelas</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Catálogo de espécies e Modo Silvicultura</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/90 text-sm font-medium">
-                <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0" />
-                <span>Suporte prioritário via WhatsApp</span>
-              </li>
+            <ul className="space-y-3.5 mb-8 flex-1">
+              {premiumFeatures.map((feature) => (
+                <li key={feature} className="flex items-start gap-3 text-white/90 text-sm font-medium">
+                  <CheckCircle2 className="w-5 h-5 text-brand-green-400 shrink-0 mt-0.5" />
+                  <span>{feature}</span>
+                </li>
+              ))}
             </ul>
             
-            <button className="w-full py-4 rounded-xl font-bold text-white bg-brand-blue-500 hover:bg-brand-blue-400 transition-colors shadow-lg shadow-brand-blue-500/25">
-              Assinar Plano Premium
-            </button>
+            <a 
+              href={PLAY_STORE_URL}
+              target="_blank" 
+              rel="noopener noreferrer"
+              className={`block text-center w-full py-4 rounded-xl font-bold transition-colors shadow-lg ${
+                isChristmas
+                  ? 'bg-[#b91c1c] hover:bg-[#991b1b] text-white shadow-red-700/25'
+                  : isNewYear
+                    ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-amber-500/25'
+                    : 'bg-brand-green-500 hover:bg-brand-green-400 text-white shadow-brand-green-500/25'
+              }`}
+            >
+              Assinar Plano Anual
+            </a>
           </motion.div>
         </div>
       </div>
@@ -1159,16 +1655,20 @@ function Pricing() {
   );
 }
 
-function Footer() {
+function Footer({ seasonal }: { seasonal: SeasonalThemeState }) {
   const [contactOpen, setContactOpen] = useState(false);
+  const isChristmas = seasonal.theme === 'christmas';
+  const isNewYear = seasonal.theme === 'newyear';
 
   return (
-    <footer className="bg-white text-slate-500 py-16 border-t border-slate-200">
+    <footer className={`bg-white text-slate-500 py-16 border-t ${
+      isChristmas ? 'border-emerald-100' : isNewYear ? 'border-amber-100' : 'border-slate-200'
+    }`}>
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="grid md:grid-cols-4 gap-12 mb-12">
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-6">
-              <img src={LOGO_BOTTOM} alt="GMS Inventário Logo" className="h-10 w-auto mix-blend-multiply" />
+              <img src={LOGO_BOTTOM} alt="GMS Inventário Logo" className="h-10 w-auto" loading="lazy" width="40" height="40" />
               <span className="text-xl font-extrabold tracking-tight text-brand-blue-900">
                 GMS <span className="font-medium text-brand-green-600">Inventário</span>
               </span>
@@ -1177,7 +1677,7 @@ function Footer() {
               Desenvolvemos soluções tecnológicas para a engenharia florestal moderna, focando na precisão dos dados, velocidade em campo e facilidade nas entregas técnicas.
             </p>
             <div className="flex gap-4">
-              <a href="#" className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center hover:bg-brand-blue-50 text-slate-400 hover:text-brand-blue-600 transition-colors font-bold text-sm">
+              <a href="https://www.linkedin.com/company/gms-florestal" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center hover:bg-brand-blue-50 text-slate-400 hover:text-brand-blue-600 transition-colors font-bold text-sm">
                 in
               </a>
               <a href="https://www.instagram.com/gmsinventario?igsh=MWl6d2djcTM1ODZ6YQ==" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center hover:bg-brand-blue-50 text-slate-400 hover:text-brand-blue-600 transition-colors font-bold text-sm">
@@ -1189,18 +1689,18 @@ function Footer() {
           <div>
             <h4 className="text-slate-900 font-bold mb-6 tracking-tight">Produto</h4>
             <ul className="space-y-3 font-medium text-sm">
+              <li><Link to="/gms-geotag" className="text-brand-blue-600 font-bold hover:text-brand-blue-700 transition-colors flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-cyan-500" /> GMS Geo Tag</Link></li>
               <li><a href="#features" className="hover:text-brand-blue-600 transition-colors">Funcionalidades</a></li>
               <li><a href="#benefits" className="hover:text-brand-blue-600 transition-colors">Benefícios</a></li>
               <li><a href="#pricing" className="hover:text-brand-blue-600 transition-colors">Preços</a></li>
-              <li><a href="#" className="hover:text-brand-blue-600 transition-colors">App Store</a></li>
-              <li><a href="#" className="hover:text-brand-blue-600 transition-colors">Google Play</a></li>
+              <li><a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-brand-blue-600 transition-colors">Google Play</a></li>
             </ul>
           </div>
           
           <div>
             <h4 className="text-slate-900 font-bold mb-6 tracking-tight">Institucional</h4>
             <ul className="space-y-3 font-medium text-sm flex flex-col items-start">
-              <li><a href="https://gms-florestal.vercel.app/" target="_blank" rel="noopener noreferrer" className="hover:text-brand-blue-600 transition-colors">Sobre nós</a></li>
+              <li><a href="https://gmsflorestal.com/" target="_blank" rel="noopener noreferrer" className="hover:text-brand-blue-600 transition-colors">Sobre nós</a></li>
               <li className="w-full">
                 <button 
                   onClick={() => setContactOpen(!contactOpen)} 
@@ -1223,9 +1723,9 @@ function Footer() {
                           <Mail className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-blue-600 transition-colors" />
                           <span className="truncate">gmsflorestal<wbr/>+suporte<wbr/>@gmail.com</span>
                         </a>
-                        <a href="https://wa.me/5589994673037" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brand-blue-600 transition-colors group">
+                        <a href="https://wa.me/5589994249016" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brand-blue-600 transition-colors group">
                           <Phone className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-blue-600 transition-colors" />
-                          <span>(89) 99467-3037</span>
+                          <span>(89) 99424-9016</span>
                         </a>
                       </div>
                     </motion.div>
@@ -1240,9 +1740,101 @@ function Footer() {
         
         <div className="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-400">
           <p>© {new Date().getFullYear()} GMS Inventário. Todos os direitos reservados.</p>
-          <p>Feito para quem vive a floresta.</p>
+          <p>
+            {isChristmas
+              ? 'Feito para quem vive a floresta · Boas Festas e Feliz Natal!'
+              : isNewYear
+                ? `Feito para quem vive a floresta · Feliz Ano Novo ${seasonal.celebrationYear}!`
+                : 'Feito para quem vive a floresta.'}
+          </p>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FAQ({ seasonal }: { seasonal: SeasonalThemeState }) {
+  const isChristmas = seasonal.theme === 'christmas';
+  const isNewYear = seasonal.theme === 'newyear';
+  const faqs = [
+    {
+      q: "O que é o GMS Inventário?",
+      a: "O GMS Inventário é um aplicativo desenvolvido para auxiliar profissionais na organização da coleta de dados em inventários florestais. Ele permite registrar informações de parcelas, árvores e fustes, além de apoiar o uso de GPS, mapas e exportação de dados."
+    },
+    {
+      q: "O GMS Inventário serve para inventário florestal?",
+      a: "Sim. O aplicativo foi criado para apoiar atividades de inventário florestal, facilitando o registro de dados em campo, a organização das informações coletadas e a exportação para planilhas e arquivos georreferenciados."
+    },
+    {
+      q: "Quais dados posso registrar no app?",
+      a: "O app permite registrar informações como parcelas, árvores, fustes, espécies, CAP, DAP, altura total, altura comercial, família botânica, qualidade do fuste, sanidade, observações e coordenadas geográficas."
+    },
+    {
+      q: "O aplicativo usa GPS?",
+      a: "Sim. O GMS Inventário permite utilizar coordenadas GPS para apoiar o registro espacial das parcelas, árvores e pontos coletados em campo."
+    },
+    {
+      q: "O GMS Inventário trabalha com KML e KMZ?",
+      a: "Sim. O aplicativo permite importar e exportar arquivos KML/KMZ, facilitando a integração com mapas, limites de áreas e dados georreferenciados."
+    },
+    {
+      q: "O app exporta dados para planilhas?",
+      a: "Sim. O GMS Inventário permite exportar dados em formatos úteis para organização, conferência e elaboração de relatórios técnicos."
+    },
+    {
+      q: "O aplicativo substitui o responsável técnico?",
+      a: "Não. O GMS Inventário é uma ferramenta de apoio à coleta, organização e exportação de dados. A análise técnica, interpretação dos resultados e responsabilidade profissional continuam sendo do responsável técnico habilitado."
+    },
+    {
+      q: "O GMS Inventário pode ser usado em licenciamento ambiental?",
+      a: "O aplicativo pode auxiliar na organização dos dados de campo utilizados em estudos ambientais e inventários florestais relacionados ao licenciamento ambiental, conforme a metodologia adotada pelo responsável técnico."
+    },
+    {
+      q: "Onde posso baixar o GMS Inventário?",
+      a: "O GMS Inventário está disponível oficialmente na Google Play Store para dispositivos Android."
+    },
+    {
+      q: "Quem desenvolveu o GMS Inventário?",
+      a: "O aplicativo foi desenvolvido pela GMS Florestal, empresa com atuação em inventários florestais, estudos ambientais, geoprocessamento e serviços técnicos florestais."
+    }
+  ];
+
+  return (
+    <section className="py-24 bg-white border-t border-slate-100" id="faq">
+      <div className="max-w-4xl mx-auto px-6 md:px-12">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Tire suas dúvidas sobre o GMS Inventário</h2>
+        </div>
+        
+        <div className="space-y-6">
+          {faqs.map((faq, idx) => (
+            <div key={idx} className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+              <h4 className="text-lg font-bold text-slate-900 mb-2">{faq.q}</h4>
+              <p className="text-slate-600 font-medium leading-relaxed text-sm">
+                {faq.a}
+              </p>
+              {idx === 8 && (
+                <div className="mt-4">
+                  <a
+                    href={PLAY_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-block px-6 py-2 rounded-lg text-sm font-bold transition-all ${
+                      isChristmas
+                        ? 'bg-[#145034] hover:bg-[#0e3a25] text-white'
+                        : isNewYear
+                          ? 'bg-amber-400 hover:bg-amber-500 text-slate-950'
+                          : 'bg-brand-blue-500 hover:bg-brand-blue-600 text-white'
+                    }`}
+                  >
+                    Baixar na Google Play
+                  </a>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 {
   "name": "Site GMS Inventário",
-  "description": "Landing page para o aplicativo de Inventário Florestal da GMS Florestal.",
+  "description": "Portal institucional e páginas de produtos da GMS Florestal: GMS Inventário e GMS Geo Tag (Android e Windows).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

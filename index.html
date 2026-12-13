@@ -3,9 +3,129 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <title>GMS Inventário: App para Inventário Florestal Offline</title>
-    <meta name="description" content="Otimize seus inventários florestais em campo com o GMS Inventário. Aplicativo completo para inventário florestal nativo e plantações, 100% offline. Baixe agora!" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <title>GMS Inventário, seu aplicativo para Inventário Florestal</title>
+    <meta name="description" content="Aplicativo para inventário florestal com coleta de parcelas, árvores e fustes, GPS, mapas, KML/KMZ e exportação de dados técnicos." />
+    
+    <meta property="og:title" content="GMS Inventário, seu aplicativo para Inventário Florestal" />
+    <meta property="og:description" content="Organize dados de inventário florestal em campo com GPS, parcelas, árvores, fustes, KML/KMZ e exportação técnica." />
+    <meta property="og:type" content="website" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs.txt">
+
+    <!-- JSON-LD para SEO (SoftwareApplication e FAQPage) -->
+    <script type="application/ld+json">
+    [{
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "GMS Inventário",
+      "operatingSystem": "Android",
+      "applicationCategory": "BusinessApplication",
+      "creator": {
+        "@type": "Organization",
+        "name": "GMS Florestal"
+      },
+      "sameAs": "https://play.google.com/store/apps/details?id=com.gmsflorestal.inventario",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BRL"
+      },
+      "url": "https://play.google.com/store/apps/details?id=com.gmsflorestal.inventario",
+      "description": "Aplicativo para inventário florestal com coleta de parcelas, árvores e fustes, GPS, mapas, KML/KMZ e exportação de dados técnicos."
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "O que é o GMS Inventário?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O GMS Inventário é um aplicativo desenvolvido para auxiliar profissionais na organização da coleta de dados em inventários florestais. Ele permite registrar informações de parcelas, árvores e fustes, além de apoiar o uso de GPS, mapas e exportação de dados."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O GMS Inventário serve para inventário florestal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O aplicativo foi criado para apoiar atividades de inventário florestal, facilitando o registro de dados em campo, a organização das informações coletadas e a exportação para planilhas e arquivos georreferenciados."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quais dados posso registrar no app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O app permite registrar informações como parcelas, árvores, fustes, espécies, CAP, DAP, altura total, altura comercial, família botânica, qualidade do fuste, sanidade, observações e coordenadas geográficas."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O aplicativo usa GPS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O GMS Inventário permite utilizar coordenadas GPS para apoiar o registro espacial das parcelas, árvores e pontos coletados em campo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O GMS Inventário trabalha com KML e KMZ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O aplicativo permite importar e exportar arquivos KML/KMZ, facilitando a integração com mapas, limites de áreas e dados georreferenciados."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O app exporta dados para planilhas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O GMS Inventário permite exportar dados em formatos úteis para organização, conferência e elaboração de relatórios técnicos."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O aplicativo substitui o responsável técnico?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. O GMS Inventário é uma ferramenta de apoio à coleta, organização e exportação de dados. A análise técnica, interpretação dos resultados e responsabilidade profissional continuam sendo do responsável técnico habilitado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O GMS Inventário pode ser usado em licenciamento ambiental?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O aplicativo pode auxiliar na organização dos dados de campo utilizados em estudos ambientais e inventários florestais relacionados ao licenciamento ambiental, conforme a metodologia adotada pelo responsável técnico."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Onde posso baixar o GMS Inventário?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O GMS Inventário está disponível oficialmente na Google Play Store para dispositivos Android."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quem desenvolveu o GMS Inventário?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O aplicativo foi desenvolvido pela GMS Florestal, empresa com atuação em inventários florestais, estudos ambientais, geoprocessamento e serviços técnicos florestais."
+          }
+        }
+      ]
+    }]
+    </script>
+    
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBHPDTRR4C"></script>
     <script>
@@ -15,6 +135,8 @@
 
       gtag('config', 'G-MBHPDTRR4C');
     </script>
+    <!-- Microsoft Store Badge Web Component -->
+    <script type="module" src="https://get.microsoft.com/badge/ms-store-badge.bundled.js"></script>
   </head>
   <body>
     <div id="root"></div>
